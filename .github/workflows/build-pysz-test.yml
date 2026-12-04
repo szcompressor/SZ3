@@ -15,6 +15,8 @@ jobs:
         include:
           - os: ubuntu-latest
             arch: x86_64
+          - os: ubuntu-24.04-arm  # Linux ARM
+            arch: aarch64
           - os: macos-15-intel  # Intel
             arch: x86_64
           - os: macos-latest  # Apple Silicon
@@ -42,12 +44,13 @@ jobs:
           
           # Use manylinux_2_28 (AlmaLinux 8) instead of manylinux2014 (CentOS 7)
           CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
+          CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28
           
           # Skip 32-bit builds and musllinux
           CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux_*"
           
           # Build only for the current architecture
-          CIBW_ARCHS_LINUX: x86_64
+          CIBW_ARCHS_LINUX: ${{ matrix.arch }}
           CIBW_ARCHS_MACOS: ${{ matrix.arch }}
           CIBW_ARCHS_WINDOWS: AMD64
           
