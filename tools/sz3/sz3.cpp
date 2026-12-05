@@ -213,6 +213,30 @@ void decompress(char *inPath, char *cmpPath, char *decPath, SZ3::Config &conf, i
     printf("decompressed file = %s\n", outputFilePath);
 }
 
+static void print_metadata(char *cmpPath) {
+    size_t remaining;
+    auto cmpData = SZ3::readfile<char>(cmpPath, remaining);
+    auto pos = reinterpret_cast<const SZ3::uchar *>(cmpData.get());
+    SZ3::Config conf;
+    SZ3::read(conf.sz3MagicNumber, pos, remaining);
+    if (conf.sz3MagicNumber != SZ3_MAGIC_NUMBER) {
+        throw std::invalid_argument("magic number mismatch, the input data is not compressed by SZ3");
+    }
+    SZ3::read(conf.sz3DataVer, pos, remaining);
+    if (conf.sz3DataVer < versionInt(SZ3_DATA_VER_OLDEST) || conf.sz3DataVer > versionInt(SZ3_DATA_VER)) {
+        throw std::invalid_argument("unsupported SZ3 data version: " + versionStr(conf.sz3DataVer));
+    }
+    uint64_t cmpDataSize = 0;
+    SZ3::read(cmpDataSize, pos, remaining);
+    if (cmpDataSize > remaining) {
+        throw std::out_of_range("SZ3: compressed payload size exceeds the buffer");
+    }
+    pos += cmpDataSize;
+    remaining -= cmpDataSize;
+    conf.load(pos, remaining);
+    conf.print();
+}
+
 static int run(int argc, char *argv[]) {
     bool binaryOutput = true;
     int printCmpResults = 0;
@@ -424,6 +448,10 @@ static int run(int argc, char *argv[]) {
         compression = false;
     }
     if (!compression && !decompression) {
+        if (printMeta && cmpPath != nullptr) {
+            print_metadata(cmpPath);
+            return 0;
+        }
         argError("nothing to do: specify compression (-i with -z/-o and an error bound) or decompression (-s/-x)");
     }
 
