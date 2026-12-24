@@ -13,4 +13,12 @@ foreach (SRCFILE IN LISTS cpu_source_files)
 
 endforeach ()
 
+if (BUILD_TESTING AND SZ3_IS_TOP_LEVEL)
+    add_test(NAME SZ3_CLI_Metadata
+            COMMAND ${CMAKE_COMMAND} -DSZ3=$<TARGET_FILE:sz3>
+                    -DINPUT=${CMAKE_CURRENT_SOURCE_DIR}/testfloat_8_8_128.dat
+                    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/cli_metadata
+                    -P ${PROJECT_SOURCE_DIR}/tools/test/cli_metadata.cmake)
+endif ()
+
 #add_subdirectory(demo)
